@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Book Reader</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <!-- ============ LIBRARY ============ -->
+  <section id="library" class="view active">
+    <header class="bar">
+      <h1 data-i18n="appTitle">Book Reader</h1>
+      <div class="bar-actions">
+        <button id="lang-btn" class="icon-btn text-btn" data-i18n-title="language">ع</button>
+        <button class="icon-btn theme-btn" data-i18n-title="theme">
+          <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="shelf-bar">
+      <div id="shelf-chips" class="shelf-chips"></div>
+      <button id="sort-btn" class="sort-btn" data-i18n-title="sortBy">
+        <svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
+        <span id="sort-label"></span>
+      </button>
+    </div>
+    <main id="book-list" class="book-list"></main>
+    <div id="shelf-empty" class="shelf-empty hidden">
+      <p data-i18n="emptyShelf"></p>
+      <p class="muted" data-i18n="emptyShelfHint"></p>
+    </div>
+    <div id="empty" class="empty hidden">
+      <svg viewBox="0 0 24 24" class="empty-icon"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+      <h2 data-i18n="emptyTitle"></h2>
+      <p data-i18n="emptyHint"></p>
+    </div>
+    <label class="fab">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span data-i18n="openFile">Open book</span>
+      <input id="file-input" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip,application/octet-stream" hidden />
+    </label>
+  </section>
+
+  <!-- ============ READER ============ -->
+  <section id="reader" class="view">
+    <header class="bar reader-bar">
+      <button id="back-btn" class="icon-btn" data-i18n-title="back">
+        <svg viewBox="0 0 24 24" class="flip-rtl"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div id="book-title" class="book-title"></div>
+      <div class="bar-actions">
+        <button id="search-btn" class="icon-btn" data-i18n-title="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
+        </button>
+        <button id="toc-btn" class="icon-btn" data-i18n-title="contents">
+          <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+        </button>
+        <button class="icon-btn theme-btn" data-i18n-title="theme">
+          <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="search-bar" class="search-bar hidden">
+      <input id="search-input" type="search" enterkeyhint="search" data-i18n-ph="searchPlaceholder" autocomplete="off" dir="auto" />
+      <span id="search-count" class="search-count"></span>
+      <button id="search-prev" class="icon-btn small" data-i18n-title="prev"><svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg></button>
+      <button id="search-next" class="icon-btn small" data-i18n-title="next"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button id="search-list-btn" class="icon-btn small" data-i18n-title="search"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+      <button id="search-close" class="icon-btn small" data-i18n-title="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="search-results" class="search-results hidden"></div>
+
+    <div id="content" class="content">
+      <div id="pdf-scroller" class="pdf-scroller hidden" dir="ltr"></div>
+      <div id="epub-area" class="epub-area hidden"></div>
+      <div id="loading" class="loading hidden"><div class="spinner"></div><span data-i18n="loading"></span></div>
+    </div>
+
+    <footer class="bar bottom-bar">
+      <button id="zoom-out" class="icon-btn" data-i18n-title="zoomOut"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6"/></svg></button>
+      <span id="zoom-label" class="zoom-label">100%</span>
+      <button id="zoom-in" class="icon-btn" data-i18n-title="zoomIn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6M11 8v6"/></svg></button>
+      <div class="spacer"></div>
+      <div id="page-nav" class="page-nav">
+        <button id="epub-prev" class="icon-btn epub-only" data-i18n-title="prev"><svg viewBox="0 0 24 24" class="flip-rtl"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button id="page-label" class="page-label"></button>
+        <button id="epub-next" class="icon-btn epub-only" data-i18n-title="next"><svg viewBox="0 0 24 24" class="flip-rtl"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============ TOC drawer ============ -->
+  <div id="toc-backdrop" class="backdrop hidden"></div>
+  <aside id="toc" class="drawer">
+    <header class="bar"><h2 data-i18n="contents"></h2>
+      <button id="toc-close" class="icon-btn" data-i18n-title="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <nav id="toc-list" class="toc-list"></nav>
+  </aside>
+
+  <!-- ============ bottom sheet (menus) ============ -->
+  <div id="sheet-backdrop" class="backdrop hidden"></div>
+  <div id="sheet" class="sheet">
+    <div class="sheet-handle"></div>
+    <div id="sheet-title" class="sheet-title"></div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </div>
+
+  <!-- ============ dialog ============ -->
+  <div id="dialog" class="dialog-wrap hidden">
+    <form id="dialog-form" class="dialog">
+      <p id="dialog-msg"></p>
+      <input id="dialog-input" type="number" inputmode="numeric" />
+      <div class="dialog-actions">
+        <button type="button" id="dialog-cancel" class="btn" data-i18n="cancel"></button>
+        <button type="submit" class="btn primary" data-i18n="ok"></button>
+      </div>
+    </form>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
