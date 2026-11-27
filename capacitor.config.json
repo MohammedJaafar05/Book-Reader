@@ -1,0 +1,6 @@
+{
+  "appId": "com.bookreader.app",
+  "appName": "Book Reader",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}
